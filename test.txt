@@ -1,0 +1,35 @@
+Label / Nom           : Tarek Hamrouni
+Total SMS envoyés     : 8
+Nb SMS livrés         : 8
+Livrés sur 3 derniers : 3
+Livrés sur 5 derniers : 5
+Échecs consécutifs    : 0
+Nb campagnes          : 3
+Opérateur             : Orange
+Pays                  : Tunisie
+SMS en arabe %        : 0
+Longueur moyenne      : 120
+---------------------------------
+Label / Nom           : Sonia Dridi
+Total SMS envoyés     : 6
+Nb SMS livrés         : 3
+Livrés sur 3 derniers : 1
+Livrés sur 5 derniers : 2
+Échecs consécutifs    : 1
+Nb campagnes          : 2
+Opérateur             : Ooredoo
+Pays                  : Tunisie
+SMS en arabe %        : 0
+Longueur moyenne      : 85
+---------------------------
+Label / Nom           : Slim Jrad
+Total SMS envoyés     : 5
+Nb SMS livrés         : 0
+Livrés sur 3 derniers : 0
+Livrés sur 5 derniers : 0
+Échecs consécutifs    : 5
+Nb campagnes          : 1
+Opérateur             : TunisieTelecom
+Pays                  : Tunisie
+SMS en arabe %        : 0
+Longueur moyenne      : 140

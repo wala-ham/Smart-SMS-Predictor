@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Smart SMS Predictor</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f0f4f9;--white:#fff;--surf2:#e8edf5;--border:#dde3ee;--border2:#c8d0e0;
+  --text:#1a2640;--muted:#6b7fa3;--muted2:#a0aec0;
+  --green:#059669;--green-l:#d1fae5;--green-bg:#ecfdf5;
+  --amber:#d97706;--amber-l:#fef3c7;--amber-bg:#fffbeb;
+  --red:#dc2626;--red-l:#fee2e2;--red-bg:#fef2f2;
+  --blue:#2563eb;--blue-l:#dbeafe;--blue-bg:#eff6ff;
+  --purple:#7c3aed;--purple-l:#ede9fe;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.07);
+  --shadow:0 4px 14px rgba(0,0,0,.09);
+  --shadow-lg:0 12px 32px rgba(0,0,0,.12);
+  --r:12px;--r-sm:8px;
+  --sans:'Plus Jakarta Sans',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;}
+header{background:var(--white);border-bottom:1px solid var(--border);padding:0 28px;height:60px;
+  display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:var(--shadow-sm);}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-mark{width:34px;height:34px;background:var(--blue);border-radius:9px;display:grid;place-items:center;box-shadow:0 3px 10px rgba(37,99,235,.3);}
+.logo-mark svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;}
+.logo-name{font-size:16px;font-weight:800;}.logo-name span{color:var(--blue);}
+.logo-sub{font-size:11px;color:var(--muted);font-family:var(--mono);}
+.pill{display:flex;align-items:center;gap:6px;padding:5px 12px;background:var(--bg);border:1px solid var(--border);border-radius:20px;font-size:11px;color:var(--muted);font-family:var(--mono);}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--muted2);}
+.dot.on{background:var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 2px rgba(5,150,105,.2)}50%{box-shadow:0 0 0 5px rgba(5,150,105,.06)}}
+.tabs-bar{background:var(--white);border-bottom:1px solid var(--border);padding:0 28px;display:flex;gap:2px;}
+.tab{padding:14px 16px;font-size:13px;font-weight:600;color:var(--muted);border:none;background:none;cursor:pointer;
+  display:flex;align-items:center;gap:7px;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s;}
+.tab:hover{color:var(--text);}.tab.active{color:var(--blue);border-bottom-color:var(--blue);}
+.tab svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;}
+main{padding:24px 28px;max-width:1600px;margin:0 auto;}
+.section{display:none;}.section.active{display:block;}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px;}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;
+  box-shadow:var(--shadow-sm);transition:box-shadow .2s,transform .15s;}
+.card:hover{box-shadow:var(--shadow);transform:translateY(-1px);}
+.card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.card-icon{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;}
+.card-icon svg{width:17px;height:17px;stroke-width:2;stroke-linecap:round;fill:none;}
+.card-tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;}
+.card-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;font-weight:600;margin-bottom:3px;}
+.card-val{font-size:28px;font-weight:800;letter-spacing:-1px;line-height:1.1;}
+.card-sub{font-size:11px;color:var(--muted);margin-top:3px;}
+.bbar-wrap{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:18px 22px;margin-bottom:20px;box-shadow:var(--shadow-sm);}
+.bbar-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.bbar-title{font-size:13px;font-weight:700;}
+.bbar-leg{display:flex;gap:18px;}
+.bleg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);}
+.bleg-d{width:8px;height:8px;border-radius:2px;}
+.bbar-track{height:9px;background:var(--border);border-radius:5px;overflow:hidden;display:flex;gap:2px;}
+.bseg{height:100%;border-radius:3px;transition:width 1.2s cubic-bezier(.4,0,.2,1);}
+.toolbar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;align-items:center;}
+.sw{position:relative;flex:1;min-width:200px;}
+.sw svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;}
+input[type=text],input[type=number]{background:var(--white);border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:8px 12px;color:var(--text);font-family:var(--sans);font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s;}
+.sw input{width:100%;padding-left:34px;}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+input::placeholder{color:var(--muted2);}
+select{background:var(--white);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 12px;
+  color:var(--text);font-family:var(--sans);font-size:13px;outline:none;cursor:pointer;}
+.btn{padding:9px 16px;border-radius:var(--r-sm);font-family:var(--sans);font-size:13px;font-weight:600;
+  border:none;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px;}
+.btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.25);}
+.btn-primary:hover{background:#1d4ed8;}
+.btn-outline{background:var(--white);border:1px solid var(--border);color:var(--muted);}
+.btn-outline:hover{border-color:var(--border2);color:var(--text);}
+.btn-green{background:var(--green);color:#fff;}.btn-green:hover{background:#047857;}
+.btn-sm{padding:6px 13px;font-size:11px;}
+.chip{background:var(--blue-bg);border:1px solid var(--blue-l);color:var(--blue);padding:8px 14px;border-radius:var(--r-sm);font-size:12px;font-weight:600;font-family:var(--mono);}
+.table-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow-sm);overflow:hidden;}
+.tscroll{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;min-width:1000px;}
+thead tr{background:#f8fafd;border-bottom:1px solid var(--border);}
+th{padding:10px 13px;text-align:left;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;white-space:nowrap;}
+th.sep{border-left:2px solid var(--border2);}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s;}
+tbody tr:last-child{border-bottom:none;}tbody tr:hover{background:#f8fafd;}
+td{padding:11px 13px;font-size:12px;vertical-align:middle;}td.sep{border-left:2px solid var(--border2);}
+.cname{font-weight:700;color:var(--text);font-size:12px;}
+.cphone{font-size:11px;color:var(--muted);font-family:var(--mono);}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:5px;font-size:11px;font-weight:700;}
+.b-av{background:var(--green-bg);color:var(--green);border:1px solid rgba(5,150,105,.2);}
+.b-su{background:var(--amber-bg);color:var(--amber);border:1px solid rgba(217,119,6,.2);}
+.b-na{background:var(--red-bg);color:var(--red);border:1px solid rgba(220,38,38,.2);}
+.srow{display:flex;align-items:center;gap:7px;min-width:95px;}
+.strack{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.sfill{height:100%;border-radius:3px;}
+.snum{font-size:11px;font-weight:700;font-family:var(--mono);min-width:22px;text-align:right;}
+.prow{display:flex;align-items:center;gap:5px;}
+.ptrack{width:34px;height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+.pfill{height:100%;border-radius:2px;}
+.pval{font-size:11px;font-family:var(--mono);color:var(--muted);min-width:32px;}
+.pagination{display:flex;align-items:center;justify-content:space-between;padding:11px 18px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);}
+.pbtns{display:flex;gap:4px;}
+.pb{padding:4px 9px;border:1px solid var(--border);background:var(--white);color:var(--text);border-radius:5px;font-size:11px;cursor:pointer;transition:all .12s;}
+.pb:hover{border-color:var(--blue);color:var(--blue);}
+.pb.active{background:var(--blue);color:#fff;border-color:var(--blue);}
+.pb:disabled{opacity:.3;cursor:default;}
+.predict-layout{display:grid;grid-template-columns:420px 1fr;gap:22px;align-items:start;}
+.mode-tabs{display:flex;gap:6px;margin-bottom:18px;}
+.mode-tab{flex:1;padding:9px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--white);
+  color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;text-align:center;
+  display:flex;align-items:center;justify-content:center;gap:6px;}
+.mode-tab svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;}
+.mode-tab:hover{border-color:var(--border2);color:var(--text);}
+.mode-tab.active{background:var(--blue);color:#fff;border-color:var(--blue);}
+.mode-panel{display:none;}.mode-panel.active{display:block;}
+.form-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:24px;box-shadow:var(--shadow-sm);}
+.form-card h3{font-size:14px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:7px;}
+.form-card h3 svg{width:16px;height:16px;stroke:var(--blue);fill:none;stroke-width:2;stroke-linecap:round;}
+.form-card .desc{font-size:12px;color:var(--muted);margin-bottom:18px;line-height:1.6;}
+.form-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.field{display:flex;flex-direction:column;gap:4px;}
+.field label{font-size:11px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:.5px;}
+.field input,.field select{width:100%;padding:8px 10px;font-size:13px;}
+.field .hint{font-size:10px;color:var(--muted2);}
+.field-full{grid-column:1/-1;}
+.divider{height:1px;background:var(--border);margin:14px 0;}
+.section-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:8px;}
+.form-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+.contacts-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;max-height:180px;overflow-y:auto;}
+.contact-chip{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:9px 12px;
+  display:flex;align-items:center;justify-content:space-between;font-size:12px;}
+.chip-label{font-weight:700;color:var(--text);}
+.chip-sub{font-size:10px;color:var(--muted);font-family:var(--mono);}
+.chip-remove{background:none;border:none;color:var(--muted2);cursor:pointer;padding:2px;border-radius:4px;font-size:14px;line-height:1;}
+.chip-remove:hover{color:var(--red);}
+.upload-zone{border:2px dashed var(--border2);border-radius:var(--r);padding:28px;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg);}
+.upload-zone:hover{border-color:var(--blue);background:var(--blue-bg);}
+.upload-zone svg{width:36px;height:36px;stroke:var(--muted2);fill:none;stroke-width:1.5;stroke-linecap:round;margin-bottom:10px;}
+.upload-zone p{font-size:13px;color:var(--muted);margin-bottom:4px;}
+.upload-zone span{font-size:11px;color:var(--muted2);}
+.csv-format{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:14px;font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.8;}
+.csv-format b{color:var(--text);}
+.result-panel{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:24px;box-shadow:var(--shadow-sm);}
+.result-panel h3{font-size:14px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:7px;}
+.result-panel h3 svg{width:16px;height:16px;stroke:var(--blue);fill:none;stroke-width:2;stroke-linecap:round;}
+.result-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:250px;gap:10px;color:var(--muted2);font-size:13px;text-align:center;}
+.result-empty svg{width:44px;height:44px;stroke:var(--border2);fill:none;stroke-width:1.5;stroke-linecap:round;}
+.result-items{display:flex;flex-direction:column;gap:12px;}
+.ri{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:16px;transition:box-shadow .15s;}
+.ri:hover{box-shadow:var(--shadow-sm);}
+.ri-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.ri-label{font-weight:800;font-size:13px;}
+.ri-sub{font-size:11px;color:var(--muted);}
+.ri-right{display:flex;align-items:center;gap:10px;}
+.ri-score-val{font-size:24px;font-weight:800;font-family:var(--mono);line-height:1;}
+.ri-score-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);}
+.ri-probas{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px;}
+.ri-proba{background:var(--white);border:1px solid var(--border);border-radius:7px;padding:9px 11px;}
+.ri-proba-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:6px;}
+.ri-proba-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:5px;}
+.ri-proba-fill{height:100%;border-radius:2px;}
+.ri-proba-val{font-size:13px;font-weight:800;font-family:var(--mono);}
+.ri-features{padding-top:10px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px;}
+.feat-chip{background:var(--white);border:1px solid var(--border);padding:3px 9px;border-radius:20px;font-size:10px;color:var(--muted);font-family:var(--mono);}
+.ri-footer{margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;}
+.loader{display:flex;align-items:center;justify-content:center;padding:50px;}
+.spin{width:26px;height:26px;border:2px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:sp .7s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--text);color:#fff;padding:11px 18px;border-radius:9px;
+  font-size:13px;font-weight:600;box-shadow:var(--shadow-lg);z-index:1000;transform:translateY(16px);opacity:0;transition:all .28s cubic-bezier(.34,1.56,.64,1);}
+.toast.show{transform:translateY(0);opacity:1;}
+.add-all-bar{display:flex;justify-content:flex-end;margin-bottom:12px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+    <div>
+      <div class="logo-name">Smart <span>SMS</span> Predictor</div>
+      <div class="logo-sub">XGBoost · RSF · EasyBulk</div>
+    </div>
+  </div>
+  <div class="pill"><div class="dot" id="dot"></div><span id="api-txt">Connexion…</span></div>
+</header>
+
+<div class="tabs-bar">
+  <button class="tab active" onclick="switchTab('dashboard',this)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dashboard
+  </button>
+  <button class="tab" onclick="switchTab('predict',this)">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    Prédire un contact
+  </button>
+</div>
+
+<main>
+
+<!-- DASHBOARD -->
+<div class="section active" id="sec-dashboard">
+  <div class="cards">
+    <div class="card">
+      <div class="card-top">
+        <div class="card-icon" style="background:var(--blue-bg)"><svg viewBox="0 0 24 24" style="stroke:var(--blue)"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
+        <span class="card-tag" style="background:var(--blue-bg);color:var(--blue)">Total</span>
+      </div>
+      <div class="card-label">Contacts analysés</div>
+      <div class="card-val" id="c-total">—</div>
+      <div class="card-sub">contacts uniques</div>
+    </div>
+    <div class="card">
+      <div class="card-top">
+        <div class="card-icon" style="background:var(--green-bg)"><svg viewBox="0 0 24 24" style="stroke:var(--green)"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <span class="card-tag" style="background:var(--green-bg);color:var(--green)" id="c-av-pct">—%</span>
+      </div>
+      <div class="card-label">🟢 Available</div>
+      <div class="card-val" style="color:var(--green)" id="c-av">—</div>
+      <div class="card-sub">joignables avec confiance</div>
+    </div>
+    <div class="card">
+      <div class="card-top">
+        <div class="card-icon" style="background:var(--amber-bg)"><svg viewBox="0 0 24 24" style="stroke:var(--amber)"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <span class="card-tag" style="background:var(--amber-bg);color:var(--amber)" id="c-su-pct">—%</span>
+      </div>
+      <div class="card-label">🟡 Suspected</div>
+      <div class="card-val" style="color:var(--amber)" id="c-su">—</div>
+      <div class="card-sub">comportement irrégulier</div>
+    </div>
+    <div class="card">
+      <div class="card-top">
+        <div class="card-icon" style="background:var(--red-bg)"><svg viewBox="0 0 24 24" style="stroke:var(--red)"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+        <span class="card-tag" style="background:var(--red-bg);color:var(--red)" id="c-na-pct">—%</span>
+      </div>
+      <div class="card-label">🔴 NA (injoignables)</div>
+      <div class="card-val" style="color:var(--red)" id="c-na">—</div>
+      <div class="card-sub">perte budget certaine</div>
+    </div>
+    <div class="card">
+      <div class="card-top">
+        <div class="card-icon" style="background:var(--purple-l)"><svg viewBox="0 0 24 24" style="stroke:var(--purple)"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+        <span class="card-tag" style="background:var(--purple-l);color:var(--purple)">Économie</span>
+      </div>
+      <div class="card-label">💰 Budget économisé</div>
+      <div class="card-val" style="color:var(--purple)" id="c-saved">—</div>
+      <div class="card-sub">en excluant NA + Suspected</div>
+    </div>
+  </div>
+
+  <div class="bbar-wrap">
+    <div class="bbar-hd">
+      <span class="bbar-title">Répartition des contacts</span>
+      <div class="bbar-leg">
+        <div class="bleg"><div class="bleg-d" style="background:var(--green)"></div>Available <b id="bl-av"></b></div>
+        <div class="bleg"><div class="bleg-d" style="background:var(--amber)"></div>Suspected <b id="bl-su"></b></div>
+        <div class="bleg"><div class="bleg-d" style="background:var(--red)"></div>NA <b id="bl-na"></b></div>
+      </div>
+    </div>
+    <div class="bbar-track">
+      <div class="bseg" id="bar-av" style="width:0%;background:var(--green)"></div>
+      <div class="bseg" id="bar-su" style="width:0%;background:var(--amber)"></div>
+      <div class="bseg" id="bar-na" style="width:0%;background:var(--red)"></div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="sw">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="search" placeholder="Rechercher par nom, prénom ou numéro…"/>
+    </div>
+    <select id="f-dec">
+      <option value="">Toutes les décisions</option>
+      <option value="Available">🟢 Available</option>
+      <option value="Suspected">🟡 Suspected</option>
+      <option value="NA">🔴 NA</option>
+    </select>
+    <div class="chip" id="cbadge">— contacts</div>
+    <button class="btn btn-green" onclick="exportCSV('Available')">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export Available
+    </button>
+    <button class="btn btn-outline" onclick="exportCSV('')">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export complet
+    </button>
+  </div>
+
+  <div class="table-card">
+    <div class="tscroll">
+      <table>
+        <thead><tr>
+          <th>Contact</th><th>Envois</th><th>Tx liv.</th><th>Score</th><th>Décision IA</th>
+          <th class="sep">Joignable %</th><th>Incertitude %</th><th>Risque Échec %</th><th>Inactif 7j %</th><th>Inactif 30j %</th>
+        </tr></thead>
+        <tbody id="tbody"><tr><td colspan="10"><div class="loader"><div class="spin"></div></div></td></tr></tbody>
+      </table>
+    </div>
+    <div class="pagination"><span id="pag-info">Chargement…</span><div class="pbtns" id="pag-btns"></div></div>
+  </div>
+</div>
+
+<!-- PREDICT -->
+<div class="section" id="sec-predict">
+  <div class="predict-layout">
+    <div>
+      <div class="mode-tabs">
+        <button class="mode-tab active" onclick="switchMode('manual',this)">
+          <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Saisie manuelle
+        </button>
+        <button class="mode-tab" onclick="switchMode('csv',this)">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Upload CSV
+        </button>
+      </div>
+
+      <!-- MANUAL -->
+      <div class="mode-panel active" id="panel-manual">
+        <div class="form-card">
+          <h3><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Nouveau contact</h3>
+          <p class="desc">Prédiction sur un contact inconnu — <b>le modèle ne cherche pas dans la base.</b></p>
+          <div id="contacts-list" class="contacts-list" style="display:none"></div>
+          <div class="section-title">Identification</div>
+          <div class="field field-full" style="margin-bottom:10px">
+            <label>Label / Nom</label>
+            <input type="text" id="f-label" placeholder="ex: Ahmed Ben Ali"/>
+          </div>
+          <div class="divider"></div>
+          <div class="section-title">Historique d'envois</div>
+          <div class="form-grid2">
+            <div class="field"><label>Total SMS envoyés</label><input type="number" id="f-total" min="1" value="5"/></div>
+            <div class="field"><label>Nb SMS livrés</label><input type="number" id="f-delivered" min="0" value="2"/></div>
+            <div class="field"><label>Livrés sur 3 derniers</label><input type="number" id="f-last3" min="0" max="3" value="1"/><span class="hint">Entre 0 et 3</span></div>
+            <div class="field"><label>Livrés sur 5 derniers</label><input type="number" id="f-last5" min="0" max="5" value="2"/><span class="hint">Entre 0 et 5</span></div>
+            <div class="field"><label>Échecs consécutifs</label><input type="number" id="f-cons" min="0" value="1"/><span class="hint">Depuis le dernier envoi</span></div>
+            <div class="field"><label>Nb campagnes distinctes</label><input type="number" id="f-ncamps" min="1" value="2"/></div>
+          </div>
+          <div class="divider"></div>
+          <div class="section-title">Contexte technique</div>
+          <div class="form-grid2">
+            <div class="field"><label>Opérateur</label>
+              <select id="f-smsc"><option>Orange</option><option>Ooredoo</option><option>TunisieTelecom</option><option>simulator</option><option>unknown</option></select>
+            </div>
+            <div class="field"><label>Pays</label>
+              <select id="f-local"><option value="1">🇹🇳 Tunisie</option><option value="0">Autre</option></select>
+            </div>
+            <div class="field"><label>SMS arabes (UTF16) %</label><input type="number" id="f-utf16" min="0" max="100" value="0"/></div>
+            <div class="field"><label>Longueur moyenne SMS</label><input type="number" id="f-msglen" min="1" max="160" value="120"/></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-outline" onclick="addContact()">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Ajouter à la liste
+            </button>
+            <button class="btn btn-primary" onclick="runPrediction()">
+              <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Analyser
+            </button>
+            <button class="btn btn-outline" onclick="clearAll()">Effacer</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CSV -->
+      <div class="mode-panel" id="panel-csv">
+        <div class="form-card">
+          <h3><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Upload CSV</h3>
+          <p class="desc">Plusieurs contacts à la fois — le modèle prédit pour chacun indépendamment.</p>
+          <div class="upload-zone" id="upload-zone" onclick="document.getElementById('csv-input').click()">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <p>Cliquer pour choisir un fichier CSV</p><span>ou glisser-déposer ici</span>
+          </div>
+          <input type="file" id="csv-input" accept=".csv" style="display:none" onchange="handleCSV(event)"/>
+          <div class="csv-format">
+            <b>Format CSV (avec en-tête) :</b><br/>
+            label, total_sends, n_delivered, last_3_delivered, last_5_delivered,<br/>
+            consecutive_failures, n_campaigns, is_local, utf16_rate, avg_msg_len, smsc_name
+          </div>
+          <div class="form-actions" style="margin-top:14px">
+            <button class="btn btn-primary" id="csv-run-btn" onclick="runCSVPrediction()" disabled>
+              <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Analyser le fichier
+            </button>
+            <button class="btn btn-outline" onclick="clearCSV()">Effacer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="result-panel">
+      <h3>
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Résultats des prédictions
+      </h3>
+      <div class="result-empty" id="res-empty">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>Remplis le formulaire et clique sur <b>Analyser</b></span>
+        <span style="font-size:11px;color:var(--muted2)">Prédictions calculées par les modèles sur des contacts inconnus de la base</span>
+      </div>
+      <div id="res-items" class="result-items" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+// ── State global ──────────────────────────────────
+const S = { page:1, pp:10, decision:'', q:'' };
+let pendingContacts = [];
+let csvContacts     = [];
+let currentContacts = [];
+let currentResults  = [];
+
+// ── Tabs ──────────────────────────────────────────
+function switchTab(name, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('sec-' + name).classList.add('active');
+  el.classList.add('active');
+}
+function switchMode(m, el) {
+  document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.mode-panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panel-' + m).classList.add('active');
+}
+
+// ── Toast ─────────────────────────────────────────
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── Dashboard ─────────────────────────────────────
+async function loadSummary() {
+  try {
+    const h = await fetch('/api/health').then(r => r.json());
+    document.getElementById('dot').classList.toggle('on', h.models_loaded);
+    document.getElementById('api-txt').textContent = h.models_loaded
+      ? `API OK · ${(h.contacts_total||0).toLocaleString()} contacts`
+      : 'Modèles non chargés';
+  } catch(e) { document.getElementById('api-txt').textContent = 'API hors ligne'; return; }
+
+  const d = await fetch('/api/summary').then(r => r.json());
+  anim('c-total', d.total);
+  anim('c-av',    d.available);  document.getElementById('c-av-pct').textContent = d.pct_available + '%';
+  anim('c-su',    d.suspected);  document.getElementById('c-su-pct').textContent = d.pct_suspected + '%';
+  anim('c-na',    d.na);         document.getElementById('c-na-pct').textContent = d.pct_na + '%';
+  document.getElementById('c-saved').textContent = d.budget_saved_pct + '%';
+  document.getElementById('bl-av').textContent = '(' + d.pct_available + '%)';
+  document.getElementById('bl-su').textContent = '(' + d.pct_suspected + '%)';
+  document.getElementById('bl-na').textContent = '(' + d.pct_na + '%)';
+  setTimeout(() => {
+    document.getElementById('bar-av').style.width = d.pct_available + '%';
+    document.getElementById('bar-su').style.width = d.pct_suspected + '%';
+    document.getElementById('bar-na').style.width = d.pct_na + '%';
+  }, 300);
+}
+
+function anim(id, target) {
+  const el = document.getElementById(id), dur = 900, t0 = Date.now();
+  const tick = () => {
+    const p = Math.min((Date.now()-t0)/dur, 1), e = 1-(1-p)**3;
+    el.textContent = Math.round(e*target).toLocaleString();
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+async function loadContacts() {
+  document.getElementById('tbody').innerHTML =
+    '<tr><td colspan="10"><div class="loader"><div class="spin"></div></div></td></tr>';
+  const q = new URLSearchParams({ page:S.page, per_page:S.pp, decision:S.decision, q:S.q });
+  const d = await fetch('/api/contacts?' + q).then(r => r.json());
+  S.total = d.total; S.pages = d.pages;
+  document.getElementById('cbadge').textContent = d.total.toLocaleString() + ' contacts';
+
+  if (!d.contacts.length) {
+    document.getElementById('tbody').innerHTML =
+      '<tr><td colspan="10" style="text-align:center;padding:40px;color:var(--muted2)">Aucun résultat</td></tr>';
+    renderPag(); return;
+  }
+
+  const mask = s => s.length >= 8 ? s.slice(0,4) + 'X'.repeat(s.length-6) + s.slice(-2) : s;
+  const prow = (v, c) =>
+    `<div class="prow"><div class="ptrack"><div class="pfill" style="width:${v}%;background:${c}"></div></div><span class="pval">${v}%</span></div>`;
+
+  document.getElementById('tbody').innerHTML = d.contacts.map(c => {
+    const sc = c.score>=65?'var(--green)':c.score>=30?'var(--amber)':'var(--red)';
+    const dc = {Available:'b-av',Suspected:'b-su',NA:'b-na'}[c.decision]||'b-na';
+    const di = {Available:'🟢',Suspected:'🟡',NA:'🔴'}[c.decision]||'🔴';
+    const nm = c.full_name && c.full_name !== '—'
+      ? `<div class="cname">${c.full_name}</div>`
+      : `<div class="cname" style="color:var(--muted2)">—</div>`;
+    return `<tr>
+      <td><div>${nm}<div class="cphone">${mask(c.msisdn)}</div></div></td>
+      <td style="color:var(--muted);font-family:var(--mono)">${c.total_sends}</td>
+      <td style="color:var(--blue);font-family:var(--mono);font-weight:600">${c.delivery_rate??'—'}%</td>
+      <td><div class="srow"><div class="strack"><div class="sfill" style="width:${c.score}%;background:${sc}"></div></div><span class="snum" style="color:${sc}">${c.score}</span></div></td>
+      <td><span class="badge ${dc}">${di} ${c.decision}</span></td>
+      <td class="sep">${prow(c.p_available,'var(--green)')}</td>
+      <td>${prow(c.p_suspect,'var(--amber)')}</td>
+      <td>${prow(c.p_na_xgb,'var(--red)')}</td>
+      <td>${prow(c.p_na_rsf_7j,'#7c3aed')}</td>
+      <td>${prow(c.p_na_rsf_30j,'var(--muted2)')}</td>
+    </tr>`;
+  }).join('');
+  renderPag();
+}
+
+function renderPag() {
+  document.getElementById('pag-info').textContent =
+    `${S.total.toLocaleString()} résultats · Page ${S.page}/${S.pages}`;
+  const b = document.getElementById('pag-btns'); b.innerHTML = '';
+  const mk = (l, p, dis=false) => {
+    const btn = document.createElement('button');
+    btn.className = 'pb' + (p===S.page?' active':'');
+    btn.textContent = l; btn.disabled = dis;
+    if (!dis) btn.onclick = () => { S.page=p; loadContacts(); };
+    b.appendChild(btn);
+  };
+  mk('«',1,S.page===1); mk('‹',S.page-1,S.page===1);
+  for (let p=Math.max(1,S.page-2); p<=Math.min(S.pages,S.page+2); p++) mk(p,p);
+  mk('›',S.page+1,S.page===S.pages); mk('»',S.pages,S.page===S.pages);
+}
+
+function exportCSV(dec) { window.location = '/api/contacts/export?decision=' + dec; }
+
+let _t;
+document.getElementById('search').addEventListener('input', e => {
+  clearTimeout(_t); _t = setTimeout(() => { S.q=e.target.value; S.page=1; loadContacts(); }, 400);
+});
+document.getElementById('f-dec').addEventListener('change', e => {
+  S.decision = e.target.value; S.page = 1; loadContacts();
+});
+
+// ── Form helpers ──────────────────────────────────
+function getFormContact() {
+  const label = document.getElementById('f-label').value.trim() || `Contact ${pendingContacts.length+1}`;
+  return {
+    label,
+    total_sends:          parseInt(document.getElementById('f-total').value)    || 1,
+    n_delivered:          parseInt(document.getElementById('f-delivered').value) || 0,
+    last_3_delivered:     parseInt(document.getElementById('f-last3').value)    || 0,
+    last_5_delivered:     parseInt(document.getElementById('f-last5').value)    || 0,
+    consecutive_failures: parseInt(document.getElementById('f-cons').value)     || 0,
+    n_campaigns:          parseInt(document.getElementById('f-ncamps').value)   || 1,
+    is_local:             parseInt(document.getElementById('f-local').value)    || 1,
+    utf16_rate:           (parseInt(document.getElementById('f-utf16').value)   || 0) / 100,
+    avg_msg_len:          parseInt(document.getElementById('f-msglen').value)   || 120,
+    smsc_name:            document.getElementById('f-smsc').value,
+  };
+}
+
+function addContact() {
+  const c = getFormContact();
+  pendingContacts.push(c);
+  renderContactList();
+  document.getElementById('f-label').value = '';
+  toast(`✅ "${c.label}" ajouté — ${pendingContacts.length} contact(s) en attente`);
+}
+
+function renderContactList() {
+  const list = document.getElementById('contacts-list');
+  if (!pendingContacts.length) { list.style.display='none'; return; }
+  list.style.display = 'flex';
+  list.innerHTML = pendingContacts.map((c, i) => `
+    <div class="contact-chip">
+      <div><div class="chip-label">${c.label}</div>
+      <div class="chip-sub">Envois:${c.total_sends} · Livrés:${c.n_delivered} · Cons.fail:${c.consecutive_failures} · ${c.smsc_name}</div></div>
+      <button class="chip-remove" onclick="removeContact(${i})">✕</button>
+    </div>`).join('');
+}
+
+function removeContact(i) { pendingContacts.splice(i,1); renderContactList(); }
+
+// ── Run predictions ───────────────────────────────
+async function runPrediction() {
+  const contacts = pendingContacts.length > 0 ? [...pendingContacts] : [getFormContact()];
+  await callPredict(contacts);
+}
+
+async function runCSVPrediction() {
+  if (!csvContacts.length) { toast('⚠️ Aucun contact chargé'); return; }
+  await callPredict(csvContacts);
+}
+
+async function callPredict(contacts) {
+  showLoader();
+  try {
+    const res = await fetch('/api/predict/features', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contacts })
+    }).then(r => r.json());
+
+    if (res.error) { toast('❌ ' + res.error); hideResults(); return; }
+    renderResults(res.results, contacts);
+    toast(`✅ ${res.results.length} contact(s) analysé(s)`);
+  } catch(e) {
+    console.error(e);
+    hideResults();
+    toast('❌ Erreur : ' + e.message);
+  }
+}
+
+// ── Results ───────────────────────────────────────
+function showLoader() {
+  document.getElementById('res-empty').style.display = 'none';
+  document.getElementById('res-items').style.display = 'flex';
+  document.getElementById('res-items').innerHTML = '<div class="loader"><div class="spin"></div></div>';
+}
+function hideResults() {
+  document.getElementById('res-empty').style.display  = 'flex';
+  document.getElementById('res-items').style.display  = 'none';
+  document.getElementById('res-items').innerHTML = '';
+}
+
+function renderResults(results, contacts) {
+  currentResults  = results;
+  currentContacts = contacts;
+
+  const el = document.getElementById('res-items');
+  el.style.display = 'flex';
+  document.getElementById('res-empty').style.display = 'none';
+
+  const probas_def = [
+    { key:'p_available',  label:'Joignable %',    color:'var(--green)' },
+    { key:'p_suspect',    label:'Incertitude %',  color:'var(--amber)' },
+    { key:'p_na_xgb',     label:'Risque Échec %', color:'var(--red)'   },
+    { key:'p_na_rsf_7j',  label:'Inactif 7j %',   color:'#7c3aed'      },
+    { key:'p_na_rsf_30j', label:'Inactif 30j %',  color:'var(--muted2)'},
+  ];
+
+  const addAllBtn = results.length > 1
+    ? `<div class="add-all-bar">
+        <button class="btn btn-green btn-sm" onclick="addAllToBase()">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Ajouter tous à la base (${results.length})
+        </button>
+       </div>` : '';
+
+  el.innerHTML = addAllBtn + results.map((r, idx) => {
+    const sc = r.score>=65?'var(--green)':r.score>=30?'var(--amber)':'var(--red)';
+    const dc = {Available:'b-av',Suspected:'b-su',NA:'b-na'}[r.decision]||'b-na';
+    const di = {Available:'🟢',Suspected:'🟡',NA:'🔴'}[r.decision]||'🔴';
+    const f  = r.features_used;
+
+    const probasHtml = probas_def.map(p => `
+      <div class="ri-proba">
+        <div class="ri-proba-lbl">${p.label}</div>
+        <div class="ri-proba-bar"><div class="ri-proba-fill" style="width:${r[p.key]}%;background:${p.color}"></div></div>
+        <div class="ri-proba-val" style="color:${p.color}">${r[p.key]}%</div>
+      </div>`).join('');
+
+    return `<div class="ri">
+      <div class="ri-top">
+        <div><div class="ri-label">${r.label}</div>
+        <div class="ri-sub">Envois: ${f.total_sends} · Tx livraison: ${f.delivery_rate}% · ${f.smsc}</div></div>
+        <div class="ri-right">
+          <span class="badge ${dc}">${di} ${r.decision}</span>
+          <div style="text-align:right">
+            <div class="ri-score-val" style="color:${sc}">${r.score}</div>
+            <div class="ri-score-lbl">Score</div>
+          </div>
+        </div>
+      </div>
+      <div class="ri-probas">${probasHtml}</div>
+      <div class="ri-features">
+        <span class="feat-chip">last_3: ${f.last_3_rate}%</span>
+        <span class="feat-chip">last_5: ${f.last_5_rate}%</span>
+        <span class="feat-chip">cons_fail: ${f.consec_failures}</span>
+        <span class="feat-chip">campagnes: ${f.n_campaigns}</span>
+        <span class="feat-chip">${f.smsc}</span>
+      </div>
+      <div class="ri-footer">
+        <button class="btn btn-green btn-sm" onclick="addOneToBase(${idx})" data-idx="${idx}">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Ajouter à la base
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── CSV upload ────────────────────────────────────
+function handleCSV(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const lines = e.target.result.split('\n').filter(l => l.trim());
+    const dataLines = lines[0].match(/[a-zA-Z]{3,}/) ? lines.slice(1) : lines;
+    csvContacts = dataLines.map((l, i) => {
+      const p = l.split(',').map(x => x.trim());
+      return {
+        label:                p[0]  || `Contact ${i+1}`,
+        total_sends:          parseInt(p[1])  || 1,
+        n_delivered:          parseInt(p[2])  || 0,
+        last_3_delivered:     parseInt(p[3])  || 0,
+        last_5_delivered:     parseInt(p[4])  || 0,
+        consecutive_failures: parseInt(p[5])  || 0,
+        n_campaigns:          parseInt(p[6])  || 1,
+        is_local:             parseInt(p[7])  || 1,
+        utf16_rate:           parseFloat(p[8]) || 0,
+        avg_msg_len:          parseInt(p[9])  || 120,
+        smsc_name:            p[10] || 'Orange',
+      };
+    }).filter(c => c.total_sends > 0);
+
+    document.getElementById('csv-run-btn').disabled = csvContacts.length === 0;
+    document.getElementById('upload-zone').innerHTML =
+      `<svg viewBox="0 0 24 24" style="stroke:var(--green)"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+       <p style="color:var(--green);font-weight:700">${file.name}</p>
+       <span>${csvContacts.length} contacts chargés</span>`;
+    toast(`📄 ${csvContacts.length} contacts chargés`);
+  };
+  reader.readAsText(file);
+}
+
+function clearCSV() {
+  csvContacts = [];
+  document.getElementById('csv-run-btn').disabled = true;
+  document.getElementById('csv-input').value = '';
+  document.getElementById('upload-zone').innerHTML =
+    `<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+     <p>Cliquer pour choisir un fichier CSV</p><span>ou glisser-déposer ici</span>`;
+  hideResults();
+}
+
+function clearAll() {
+  pendingContacts = []; renderContactList(); hideResults();
+}
+
+// ── Add to base ───────────────────────────────────
+async function addOneToBase(idx) {
+  const c = currentContacts[idx];
+  const r = currentResults[idx];
+  try {
+    const res = await fetch('/api/contacts/add', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contacts: [{ ...c, label: r.label }] })
+    }).then(r => r.json());
+    if (res.error) { toast('❌ ' + res.error); return; }
+    toast(`✅ "${r.label}" ajouté à la base — relancer main.py pour ré-entraîner`);
+  } catch(e) { toast('❌ Erreur lors de l\'ajout'); }
+}
+
+async function addAllToBase() {
+  const payload = currentContacts.map((c, i) => ({ ...c, label: currentResults[i].label }));
+  try {
+    const res = await fetch('/api/contacts/add', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contacts: payload })
+    }).then(r => r.json());
+    if (res.error) { toast('❌ ' + res.error); return; }
+    toast(`✅ ${payload.length} contacts ajoutés — relancer main.py pour ré-entraîner`);
+  } catch(e) { toast('❌ Erreur lors de l\'ajout'); }
+}
+
+// ── Init ──────────────────────────────────────────
+loadSummary();
+loadContacts();
+</script>
+</body>
+</html>
